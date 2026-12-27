@@ -1,0 +1,18 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Data folder", "Read file", "Country", "Year", "Fuel", "Emissions", "Country year"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Country
+ref table Year
+ref table Fuel
+ref table Emissions
+ref table 'Country year'

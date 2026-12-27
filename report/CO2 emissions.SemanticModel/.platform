@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "CO2 emissions"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0c1f6f0e-3f0a-4c65-9a55-6d1f0b8a2e11"
+  }
+}

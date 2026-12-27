@@ -1,0 +1,54 @@
+/// What the CO2 came from, in the order in which the charts stack it.
+table Fuel
+
+	column Fuel
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: Fuel
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	column Order
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	/// The same, with the two smallest put together.
+	column Group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Group
+		sortByColumn: 'Group order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Group order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Group order
+
+		annotation SummarizationSetBy = User
+
+	partition Fuel = m
+		mode: import
+		source =
+				let
+					Source = #table(
+						type table [Fuel = text, Order = Int64.Type, Group = text, #"Group order" = Int64.Type],
+						{
+							{"Coal", 1, "Coal", 1},
+							{"Oil", 2, "Oil", 2},
+							{"Gas", 3, "Gas", 3},
+							{"Cement", 4, "Cement", 4},
+							{"Flaring", 5, "Flaring and other", 5},
+							{"Other industry", 6, "Flaring and other", 5}
+						}
+					)
+				in
+					Source

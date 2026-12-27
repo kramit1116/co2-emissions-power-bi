@@ -1,0 +1,28 @@
+/// One row for each year, from 1850.
+table Year
+
+	column Year
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Decade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Decade
+
+		annotation SummarizationSetBy = User
+
+	partition Year = m
+		mode: import
+		source =
+				let
+					Source = #"Read file"("world.csv"),
+					Years = Table.TransformColumnTypes(Table.SelectColumns(Source, {"Year"}), {{"Year", Int64.Type}}),
+					Decade = Table.AddColumn(Years, "Decade", each Text.From(Number.IntegerDivide([Year], 10) * 10) & "s", type text)
+				in
+					Decade

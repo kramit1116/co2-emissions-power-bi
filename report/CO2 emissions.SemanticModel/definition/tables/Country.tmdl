@@ -1,0 +1,35 @@
+/// One row for each country. "International transport" is ships and planes between countries, which no country counts as its own.
+table Country
+
+	column Code
+		dataType: string
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = User
+
+	column Country
+		dataType: string
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	column Continent
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Continent
+
+		annotation SummarizationSetBy = User
+
+	partition Country = m
+		mode: import
+		source =
+				let
+					Source = #"Read file"("countries.csv"),
+					Typed = Table.TransformColumnTypes(Source, {{"Code", type text}, {"Country", type text}, {"Continent", type text}})
+				in
+					Typed

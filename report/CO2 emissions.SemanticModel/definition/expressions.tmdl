@@ -1,0 +1,18 @@
+/// Where the four CSV files are: a web address, or a folder on this computer that ends in a backslash.
+expression 'Data folder' = "https://raw.githubusercontent.com/kramit1116/co2-emissions-power-bi/main/data/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+	annotation PBI_ResultType = Text
+
+/// Opens one CSV file of the data folder, from the web or from disk.
+expression 'Read file' =
+		(file as text) as table =>
+		let
+			Content = if Text.StartsWith(#"Data folder", "http")
+				then Web.Contents(#"Data folder", [RelativePath = file])
+				else File.Contents(#"Data folder" & file),
+			Csv = Csv.Document(Content, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			Promoted = Table.PromoteHeaders(Csv, [PromoteAllScalars = true])
+		in
+			Promoted
+
+	annotation PBI_ResultType = Function

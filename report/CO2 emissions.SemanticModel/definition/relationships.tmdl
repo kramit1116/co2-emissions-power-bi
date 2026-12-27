@@ -1,0 +1,19 @@
+relationship emissions-country
+	fromColumn: Emissions.Code
+	toColumn: Country.Code
+
+relationship emissions-year
+	fromColumn: Emissions.Year
+	toColumn: Year.Year
+
+relationship emissions-fuel
+	fromColumn: Emissions.Fuel
+	toColumn: Fuel.Fuel
+
+relationship countryyear-country
+	fromColumn: 'Country year'.Code
+	toColumn: Country.Code
+
+relationship countryyear-year
+	fromColumn: 'Country year'.Year
+	toColumn: Year.Year

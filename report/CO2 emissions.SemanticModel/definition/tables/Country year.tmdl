@@ -1,0 +1,78 @@
+/// People and income of each country and year.
+table 'Country year'
+
+	/// Of the last year that is selected: people cannot be added up over years.
+	measure Population =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			RETURN
+				CALCULATE ( SUM ( 'Country year'[People] ), 'Year'[Year] = ThisYear )
+		formatString: #,0
+		displayFolder: Per person
+
+	measure 'Share of world population' = DIVIDE ( [Population], CALCULATE ( [Population], REMOVEFILTERS ( Country ) ) )
+		formatString: 0.0%
+		displayFolder: Shares
+
+	/// In international dollars of 2011. The source ends in 2022 and has about 165 countries.
+	measure GDP =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			RETURN
+				CALCULATE ( SUM ( 'Country year'[Dollars] ), 'Year'[Year] = ThisYear )
+		formatString: #,0
+		displayFolder: Income
+
+	/// For one country at a time: some countries have people but no GDP in the source.
+	measure 'GDP per person' = DIVIDE ( [GDP], [Population] )
+		formatString: #,0
+		displayFolder: Income
+
+	measure 'GDP per person, 1990 = 100' = DIVIDE ( [GDP per person], CALCULATE ( [GDP per person], 'Year'[Year] = 1990 ) ) * 100
+		formatString: 0
+		displayFolder: Income
+
+	measure 'Population, 1990 = 100' = DIVIDE ( [Population], CALCULATE ( [Population], 'Year'[Year] = 1990 ) ) * 100
+		formatString: 0
+		displayFolder: Income
+
+	column Code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column People
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: People
+
+		annotation SummarizationSetBy = User
+
+	column Dollars
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Dollars
+
+		annotation SummarizationSetBy = User
+
+	partition 'Country year' = m
+		mode: import
+		source =
+				let
+					Source = #"Read file"("country_years.csv"),
+					Typed = Table.TransformColumnTypes(Source, {{"Code", type text}, {"Year", Int64.Type}, {"Population", Int64.Type}, {"GDP", type number}}, "en-GB"),
+					Renamed = Table.RenameColumns(Typed, {{"Population", "People"}, {"GDP", "Dollars"}})
+				in
+					Renamed

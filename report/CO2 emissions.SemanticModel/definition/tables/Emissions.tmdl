@@ -1,0 +1,191 @@
+/// CO2 of each country, year and fuel.
+table Emissions
+
+	/// CO2 from fossil fuels and industry, in million tonnes. Farming and forest loss are not in it.
+	measure 'CO2 (Mt)' = SUM ( Emissions[Mt CO2] )
+		formatString: #,0.0
+		displayFolder: Emissions
+
+	/// The same in billion tonnes.
+	measure 'CO2 (Gt)' = DIVIDE ( [CO2 (Mt)], 1000 )
+		formatString: #,0.0
+		displayFolder: Emissions
+
+	measure 'CO2 the year before (Mt)' =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			RETURN
+				CALCULATE ( [CO2 (Mt)], 'Year'[Year] = ThisYear - 1 )
+		formatString: #,0.0
+		displayFolder: Change
+
+	/// Against the year before. Meant for one year at a time.
+	measure 'Change in a year' = DIVIDE ( [CO2 (Mt)] - [CO2 the year before (Mt)], [CO2 the year before (Mt)] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Change
+
+	/// 2015 is the year of the Paris Agreement.
+	measure 'Change since 2015' =
+			VAR Before = CALCULATE ( [CO2 (Mt)], 'Year'[Year] = 2015 )
+			VAR Selected = MAX ( 'Year'[Year] )
+			RETURN
+				IF ( Selected > 2015, DIVIDE ( [CO2 (Mt)] - Before, Before ) )
+		formatString: +0%;-0%;0%
+		displayFolder: Change
+
+	/// Of the last year that is selected.
+	measure 'CO2 per person (t)' =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			VAR Tonnes = CALCULATE ( [CO2 (Mt)], 'Year'[Year] = ThisYear ) * 1000000
+			RETURN
+				DIVIDE ( Tonnes, [Population] )
+		formatString: 0.0
+		displayFolder: Per person
+
+	measure 'World CO2 per person (t)' = CALCULATE ( [CO2 per person (t)], REMOVEFILTERS ( Country ) )
+		formatString: 0.0
+		displayFolder: Per person
+
+	measure 'Share of world CO2' = DIVIDE ( [CO2 (Mt)], CALCULATE ( [CO2 (Mt)], REMOVEFILTERS ( Country ) ) )
+		formatString: 0.0%
+		displayFolder: Shares
+
+	/// Everything from 1850 up to the last selected year. CO2 stays in the air for centuries, so the old tonnes count too.
+	measure 'CO2 since 1850 (Gt)' =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			RETURN
+				CALCULATE ( [CO2 (Gt)], 'Year'[Year] <= ThisYear )
+		formatString: #,0.0
+		displayFolder: Since 1850
+
+	measure 'Share of all CO2 since 1850' = DIVIDE ( [CO2 since 1850 (Gt)], CALCULATE ( [CO2 since 1850 (Gt)], REMOVEFILTERS ( Country ) ) )
+		formatString: 0.0%
+		displayFolder: Since 1850
+
+	/// 1 is the largest emitter of the selected year.
+	measure Rank =
+			VAR Countries = FILTER ( ALL ( Country ), Country[Continent] <> "International transport" )
+			RETURN
+				IF (
+					HASONEVALUE ( Country[Code] ) && [CO2 (Mt)] > 0 && SELECTEDVALUE ( Country[Code] ) <> "INT",
+					RANKX ( Countries, [CO2 (Mt)] )
+				)
+		formatString: 0
+		displayFolder: Shares
+
+	/// How few countries together make half of the CO2 of the world.
+	measure 'Countries that emit half' =
+			VAR Half = CALCULATE ( [CO2 (Mt)], REMOVEFILTERS ( Country ) ) / 2
+			VAR Countries =
+				ADDCOLUMNS (
+					FILTER ( ALL ( Country ), Country[Continent] <> "International transport" ),
+					"@CO2", [CO2 (Mt)]
+				)
+			VAR WithLarger =
+				ADDCOLUMNS (
+					Countries,
+					"@Larger",
+						VAR This = [@CO2]
+						RETURN SUMX ( FILTER ( Countries, [@CO2] > This ), [@CO2] )
+				)
+			RETURN
+				COUNTROWS ( FILTER ( WithLarger, [@CO2] > 0 && [@Larger] < Half ) )
+		formatString: 0
+		displayFolder: Shares
+
+	measure 'Coal share' = DIVIDE ( CALCULATE ( [CO2 (Mt)], Fuel[Fuel] = "Coal" ), CALCULATE ( [CO2 (Mt)], REMOVEFILTERS ( Fuel ) ) )
+		formatString: 0%
+		displayFolder: Shares
+
+	/// Kilograms of CO2 for each 1,000 dollars of GDP.
+	measure 'CO2 per 1,000 dollars (kg)' =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			VAR Dollars = [GDP]
+			RETURN
+				IF ( Dollars > 0, DIVIDE ( CALCULATE ( [CO2 (Mt)], 'Year'[Year] = ThisYear ) * 1000000000, Dollars / 1000 ) )
+		formatString: #,0
+		displayFolder: Income
+
+	measure 'CO2, 1990 = 100' = DIVIDE ( [CO2 (Mt)], CALCULATE ( [CO2 (Mt)], 'Year'[Year] = 1990 ) ) * 100
+		formatString: 0
+		displayFolder: Income
+
+	measure 'CO2 per dollar, 1990 = 100' = DIVIDE ( [CO2 per 1,000 dollars (kg)], CALCULATE ( [CO2 per 1,000 dollars (kg)], 'Year'[Year] = 1990 ) ) * 100
+		formatString: 0
+		displayFolder: Income
+
+	measure 'Headline world' =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			RETURN
+				"The world emitted " & FORMAT ( [CO2 (Gt)], "0.0" ) & " billion tonnes of CO2 in " & ThisYear
+					& ". Half of it came from " & [Countries that emit half] & " countries."
+		displayFolder: Titles
+
+	measure 'Headline shares' =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			VAR UsaPeople = CALCULATE ( [Share of world population], Country[Code] = "USA" )
+			VAR UsaAll = CALCULATE ( [Share of all CO2 since 1850], Country[Code] = "USA" )
+			VAR IndiaPeople = CALCULATE ( [Share of world population], Country[Code] = "IND" )
+			VAR IndiaAll = CALCULATE ( [Share of all CO2 since 1850], Country[Code] = "IND" )
+			RETURN
+				"The United States has " & FORMAT ( UsaPeople, "0%" ) & " of the people and made " & FORMAT ( UsaAll, "0%" )
+					& " of all CO2 from 1850 to " & ThisYear & ". India has " & FORMAT ( IndiaPeople, "0%" ) & " and made " & FORMAT ( IndiaAll, "0%" ) & "."
+		displayFolder: Titles
+
+	measure 'Headline country' =
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			VAR Name = SELECTEDVALUE ( Country[Country], "The selected countries" )
+			VAR Change = [Change since 2015]
+			RETURN
+				Name & " emitted " & FORMAT ( [CO2 (Mt)], "#,0" ) & " million tonnes of CO2 in " & ThisYear
+					& IF ( NOT ISBLANK ( Change ), ", " & FORMAT ( ABS ( Change ), "0%" ) & IF ( Change < 0, " less", " more" ) & " than in 2015" )
+					& ". That is " & FORMAT ( [CO2 per person (t)], "0.0" ) & " tonnes per person. The world average is "
+					& FORMAT ( [World CO2 per person (t)], "0.0" ) & "."
+		displayFolder: Titles
+
+	measure 'Title largest' = "The ten largest emitters of " & MAX ( 'Year'[Year] ) & ", million tonnes"
+		displayFolder: Titles
+
+	measure 'Title shares' = "People and CO2 of the eight largest emitters, " & MAX ( 'Year'[Year] )
+		displayFolder: Titles
+
+	column Code
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Fuel
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Fuel
+
+		annotation SummarizationSetBy = User
+
+	column 'Mt CO2'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Mt CO2
+
+		annotation SummarizationSetBy = User
+
+	partition Emissions = m
+		mode: import
+		source =
+				let
+					Source = #"Read file"("emissions.csv"),
+					Typed = Table.TransformColumnTypes(Source, {{"Code", type text}, {"Year", Int64.Type}, {"Fuel", type text}, {"Mt CO2", type number}}, "en-GB")
+				in
+					Typed

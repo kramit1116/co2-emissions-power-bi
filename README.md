@@ -2,6 +2,8 @@
 
 Who makes the CO2 of the world, who made it in the past, and how much is it per person? A Power BI report with four pages and an Excel file with one dashboard answer this for 220 countries, from 1850 to 2025.
 
+![First page of the report: the CO2 of the world by source since 1950, and the ten largest emitters of 2025](docs/pictures/world.png)
+
 What the numbers say:
 
 - Three countries make half of the CO2 of the world: China, the United States and India.
@@ -23,6 +25,10 @@ What the numbers say:
 | One country | Any country: its sources, its tonnes per person against the world, and its growth since 1990 |
 | About the numbers | What is counted, what is not, and where the data comes from |
 
+![Who emits: people and CO2 of the five largest emitters, income against CO2 per person, and a table of all countries](docs/pictures/who-emits.png)
+
+![One country: India, with its sources of CO2, its tonnes per person against the world, and its growth since 1990](docs/pictures/one-country.png)
+
 The model is a star schema with 27 DAX measures, five of which write the headlines. [How the measures work](docs/measures.md) explains the harder ones.
 
 The Excel dashboard uses `SUMIFS`, `COUNTIFS`, `INDEX` and `MATCH` on one data sheet of 22,646 rows. No macros, and no numbers typed in by hand.
@@ -33,7 +39,7 @@ The Excel dashboard uses `SUMIFS`, `COUNTIFS`, `INDEX` and `MATCH` on one data s
 data/      four CSV files, made by scripts/prepare.py
 report/    the Power BI project as text files (TMDL and PBIR), so changes show up in git
 excel/     the workbook, made by scripts/workbook.py
-tests/     checks of the data and of the Excel file
+tests/     checks of the data, the Excel file and the Power BI model
 ```
 
 To get newer data and build the workbook again:
@@ -48,6 +54,8 @@ To run the tests (LibreOffice has to be installed, it calculates the workbook):
 ```
 uv run --with openpyxl --with pytest pytest tests
 ```
+
+The Power BI side is tested on GitHub. A Windows machine installs Power BI Desktop, opens the report, loads the data and asks the model for every measure. The main ones are compared with the same sums in plain Python, for five choices of country and year. The pictures above come from that run. The Excel file is calculated with LibreOffice there, not with Excel itself.
 
 ## What to know about the numbers
 

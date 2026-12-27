@@ -22,6 +22,8 @@ The model is a star. Two fact tables (`Emissions`: one row for each country, yea
 
 The lines and areas over time ignore the year slicer ("Edit interactions" in Power BI). With the filter on, they would shrink to a single point. The income chart always shows 2022, the last year with GDP.
 
-## Checked in two ways
+## How they are checked
 
-`tests/expected.py` works the same numbers out from the CSV files in plain Python. The tests compare the Excel file with it.
+`tests/expected.py` works the same numbers out from the CSV files in plain Python. The tests compare the Excel file and the Power BI model with it.
+
+The first run in Power BI Desktop found a mistake that no other check had seen: three variables were called `Before`, `This` and `Name`. DAX does not accept these words as names, so the measures failed. They are now `In2015`, `OwnCO2` and `CountryName`.

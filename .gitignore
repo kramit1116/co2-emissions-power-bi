@@ -1,0 +1,6 @@
+.pytest_cache/
+__pycache__/
+.venv/
+# Power BI keeps its own copy of the data and settings here
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

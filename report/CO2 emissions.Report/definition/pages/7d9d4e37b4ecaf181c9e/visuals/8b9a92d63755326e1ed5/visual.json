@@ -5,7 +5,7 @@
     "x": 24,
     "y": 104,
     "z": 4000,
-    "height": 312,
+    "height": 328,
     "width": 600,
     "tabOrder": 4000
   },
@@ -205,7 +205,7 @@
             "innerPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "22D"
+                  "Value": "18D"
                 }
               }
             }
@@ -305,7 +305,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bars for the six largest emitters: share of the people of the world, of the CO2 of the year, and of all CO2 since 1850.'"
+                  "Value": "'Bars for the five largest emitters: share of the people of the world, of the CO2 of the year, and of all CO2 since 1850.'"
                 }
               }
             }
@@ -318,7 +318,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "b1b78b7d48cef5e1b867",
+        "name": "60f9a82c199edec407f2",
         "field": {
           "Measure": {
             "Expression": {
@@ -378,7 +378,7 @@
                       },
                       "Right": {
                         "Literal": {
-                          "Value": "6L"
+                          "Value": "5L"
                         }
                       }
                     }

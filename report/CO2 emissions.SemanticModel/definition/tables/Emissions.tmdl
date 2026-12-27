@@ -145,7 +145,7 @@ table Emissions
 	measure 'Title largest' = "The ten largest emitters of " & MAX ( 'Year'[Year] ) & ", million tonnes"
 		displayFolder: Titles
 
-	measure 'Title shares' = "People and CO2 of the six largest emitters, " & MAX ( 'Year'[Year] )
+	measure 'Title shares' = "People and CO2 of the five largest emitters, " & MAX ( 'Year'[Year] )
 		displayFolder: Titles
 
 	column Code

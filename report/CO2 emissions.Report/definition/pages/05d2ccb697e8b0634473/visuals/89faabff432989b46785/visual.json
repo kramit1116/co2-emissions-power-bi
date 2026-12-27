@@ -187,6 +187,13 @@
                   "Value": "2L"
                 }
               }
+            },
+            "lineChartType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'linear'"
+                }
+              }
             }
           }
         }

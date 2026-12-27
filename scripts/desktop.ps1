@@ -52,7 +52,7 @@ function CloseTips($id) {
         Start-Sleep 3
         foreach ($b in [System.Windows.Automation.AutomationElement]::FromHandle($window).FindAll("Descendants", $buttons)) {
             # The X at the top of the window has the same name as the X of a tip.
-            if ($b.Current.Name -match "^(Close|Dismiss|Got it|Not now|Skip)" -and $b.Current.BoundingRectangle.Top -gt 40) {
+            if ($b.Current.Name -match "^(Close|Dismiss|Got it|Not now)" -and $b.Current.BoundingRectangle.Top -gt 40) {
                 "Closing a tip: $($b.Current.Name) at $($b.Current.BoundingRectangle)"
                 try { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { "  did not work: $($_.Exception.Message)" }
             }
@@ -119,6 +119,8 @@ try {
     CloseTips $id
     Start-Sleep 10
     Screen "screen-ready"
+    # The first round only walks through the pages, so that no chart is still selected in the second.
+    powerbi-desktop screenshot-all --pid $id --output-dir "$env:TEMP\pages" --scale 1 --settle 4000 --wait-seconds 120 | Out-Null
     powerbi-desktop screenshot-all --pid $id --output-dir "$Out\pages" --scale 2 --settle 8000 --wait-seconds 120 | Tee-Object "$Out\pages.json"
     Screen "screen-end"
 }

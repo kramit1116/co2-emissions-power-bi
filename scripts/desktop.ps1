@@ -1,6 +1,7 @@
 # Opens the report in Power BI Desktop, loads the data, asks the model for its numbers and takes a picture of each page.
 # Made for the GitHub workflow "Power BI Desktop". Everything it finds goes into the folder $Out.
-param([string]$Out = "out")
+# With -Web it does what a visitor does: it presses Refresh and lets the report read its data from GitHub.
+param([string]$Out = "out", [switch]$Web)
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -60,10 +61,24 @@ function CloseTips($id) {
     }
 }
 
+# Presses the first button whose name fits, in any window of Power BI Desktop.
+function Press($id, $name) {
+    $own = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$id)
+    $button = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+    foreach ($window in [System.Windows.Automation.AutomationElement]::RootElement.FindAll("Children", $own)) {
+        foreach ($b in $window.FindAll("Descendants", $button)) {
+            if ($b.Current.Name -match $name -and $b.Current.IsEnabled) {
+                try { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); "Pressed $($b.Current.Name) in $($window.Current.Name)"; return } catch { "Could not press $($b.Current.Name)" }
+            }
+        }
+    }
+    "No button like $name"
+}
+
 # The report reads its data from the web. Here it reads the files of this checkout, so that new data is tested before it is online.
 $file = "$root\report\CO2 emissions.SemanticModel\definition\expressions.tmdl"
 $text = [IO.File]::ReadAllText($file) -replace '"https://raw[^"]*"', "`"$root\data\`""
-[IO.File]::WriteAllText($file, $text)
+if (-not $Web) { [IO.File]::WriteAllText($file, $text) }
 
 try {
     powerbi-desktop open "$root\report\CO2 emissions.pbip" --timeout 240 | Tee-Object "$Out\open.json"
@@ -87,9 +102,22 @@ try {
         while ($reader.Read()) { $row = [ordered]@{}; foreach ($i in 0..($reader.FieldCount - 1)) { $row[$reader.GetName($i).Trim("[", "]")] = $reader.GetValue($i) }; $rows += , $row }
         $reader.Close(); , $rows
     }
-    $command = $link.CreateCommand()
-    $command.CommandText = @{ refresh = @{ type = "full"; objects = @(@{ database = $model }) } } | ConvertTo-Json -Depth 5
-    $command.ExecuteNonQuery() | Out-Null
+    if ($Web) {
+        CloseTips $id
+        Press $id "^Refresh now$|^Refresh$"
+        Start-Sleep 12
+        Screen "web-asked"
+        Press $id "^Connect$"
+        foreach ($try in 1..24) { Start-Sleep 5; $n = try { (Ask "EVALUATE ROW(""n"", COUNTROWS(Emissions))")[0]["n"] } catch { 0 }; if ($n -gt 0) { break } }
+        Screen "web-loaded"
+        if (-not ($n -gt 0)) { throw "No data came from the web. See web-asked.png and web-loaded.png." }
+        "$n rows of emissions came from the web"
+    }
+    else {
+        $command = $link.CreateCommand()
+        $command.CommandText = @{ refresh = @{ type = "full"; objects = @(@{ database = $model }) } } | ConvertTo-Json -Depth 5
+        $command.ExecuteNonQuery() | Out-Null
+    }
     "Data loaded"
 
     # A measure that cannot be worked out is written down with the reason. The tests fail on it later.

@@ -25,10 +25,10 @@ table Emissions
 
 	/// 2015 is the year of the Paris Agreement.
 	measure 'Change since 2015' =
-			VAR Before = CALCULATE ( [CO2 (Mt)], 'Year'[Year] = 2015 )
-			VAR Selected = MAX ( 'Year'[Year] )
+			VAR ThisYear = MAX ( 'Year'[Year] )
+			VAR In2015 = CALCULATE ( [CO2 (Mt)], 'Year'[Year] = 2015 )
 			RETURN
-				IF ( Selected > 2015, DIVIDE ( [CO2 (Mt)] - Before, Before ) )
+				IF ( ThisYear > 2015, DIVIDE ( [CO2 (Mt)] - In2015, In2015 ) )
 		formatString: +0%;-0%;0%
 		displayFolder: Change
 
@@ -74,7 +74,7 @@ table Emissions
 
 	/// How few countries together make half of the CO2 of the world.
 	measure 'Countries that emit half' =
-			VAR Half = CALCULATE ( [CO2 (Mt)], REMOVEFILTERS ( Country ) ) / 2
+			VAR HalfOfWorld = CALCULATE ( [CO2 (Mt)], REMOVEFILTERS ( Country ) ) / 2
 			VAR Countries =
 				ADDCOLUMNS (
 					FILTER ( ALL ( Country ), Country[Continent] <> "International transport" ),
@@ -84,11 +84,11 @@ table Emissions
 				ADDCOLUMNS (
 					Countries,
 					"@Larger",
-						VAR This = [@CO2]
-						RETURN SUMX ( FILTER ( Countries, [@CO2] > This ), [@CO2] )
+						VAR OwnCO2 = [@CO2]
+						RETURN SUMX ( FILTER ( Countries, [@CO2] > OwnCO2 ), [@CO2] )
 				)
 			RETURN
-				COUNTROWS ( FILTER ( WithLarger, [@CO2] > 0 && [@Larger] < Half ) )
+				COUNTROWS ( FILTER ( WithLarger, [@CO2] > 0 && [@Larger] < HalfOfWorld ) )
 		formatString: 0
 		displayFolder: Shares
 
@@ -133,11 +133,11 @@ table Emissions
 
 	measure 'Headline country' =
 			VAR ThisYear = MAX ( 'Year'[Year] )
-			VAR Name = SELECTEDVALUE ( Country[Country], "The selected countries" )
-			VAR Change = [Change since 2015]
+			VAR CountryName = SELECTEDVALUE ( Country[Country], "The selected countries" )
+			VAR SinceParis = [Change since 2015]
 			RETURN
-				Name & " emitted " & FORMAT ( [CO2 (Mt)], "#,0" ) & " million tonnes of CO2 in " & ThisYear
-					& IF ( NOT ISBLANK ( Change ), ", " & FORMAT ( ABS ( Change ), "0%" ) & IF ( Change < 0, " less", " more" ) & " than in 2015" )
+				CountryName & " emitted " & FORMAT ( [CO2 (Mt)], "#,0" ) & " million tonnes of CO2 in " & ThisYear
+					& IF ( NOT ISBLANK ( SinceParis ), ", " & FORMAT ( ABS ( SinceParis ), "0%" ) & IF ( SinceParis < 0, " less", " more" ) & " than in 2015" )
 					& ". That is " & FORMAT ( [CO2 per person (t)], "0.0" ) & " tonnes per person. The world average is "
 					& FORMAT ( [World CO2 per person (t)], "0.0" ) & "."
 		displayFolder: Titles
@@ -145,7 +145,7 @@ table Emissions
 	measure 'Title largest' = "The ten largest emitters of " & MAX ( 'Year'[Year] ) & ", million tonnes"
 		displayFolder: Titles
 
-	measure 'Title shares' = "People and CO2 of the eight largest emitters, " & MAX ( 'Year'[Year] )
+	measure 'Title shares' = "People and CO2 of the six largest emitters, " & MAX ( 'Year'[Year] )
 		displayFolder: Titles
 
 	column Code

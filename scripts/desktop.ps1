@@ -16,6 +16,50 @@ function Screen($name) {
     $picture.Save("$Out\$name.png")
 }
 
+# The picture tool photographs what is on the screen, so the screen has to be large and free of tips.
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public static class Display {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+    public struct Mode {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Device;
+        public short SpecVersion, DriverVersion, Size, DriverExtra; public int Fields, X, Y, Orientation, FixedOutput;
+        public short Color, Duplex, YResolution, TTOption, Collate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Form;
+        public short LogPixels; public int BitsPerPel, Width, Height, Flags, Frequency, IcmMethod, IcmIntent, MediaType, DitherType, Reserved1, Reserved2, PanningWidth, PanningHeight;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Ansi)] static extern bool EnumDisplaySettings(string device, int mode, ref Mode m);
+    [DllImport("user32.dll", CharSet = CharSet.Ansi)] static extern int ChangeDisplaySettings(ref Mode m, int flags);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+    public static string Largest() {
+        Mode best = new Mode(), m = new Mode(); m.Size = (short)Marshal.SizeOf(m);
+        for (int i = 0; EnumDisplaySettings(null, i, ref m); i++) if (m.Width <= 2560 && (long)m.Width * m.Height > (long)best.Width * best.Height) best = m;
+        return best.Width + " x " + best.Height + ", result " + ChangeDisplaySettings(ref best, 0);
+    }
+}
+"@
+"Screen: $([Display]::Largest())"
+
+function CloseTips($id) {
+    $window = (Get-Process -Id $id).MainWindowHandle
+    [Display]::ShowWindow($window, 3) | Out-Null
+    [Display]::SetForegroundWindow($window) | Out-Null
+    $buttons = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+    foreach ($round in 1..3) {
+        Start-Sleep 3
+        foreach ($b in [System.Windows.Automation.AutomationElement]::FromHandle($window).FindAll("Descendants", $buttons)) {
+            # The X at the top of the window has the same name as the X of a tip.
+            if ($b.Current.Name -match "^(Close|Dismiss|Got it|Not now|Skip)" -and $b.Current.BoundingRectangle.Top -gt 40) {
+                "Closing a tip: $($b.Current.Name) at $($b.Current.BoundingRectangle)"
+                try { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { "  did not work: $($_.Exception.Message)" }
+            }
+        }
+    }
+}
+
 # The report reads its data from the web. Here it reads the files of this checkout, so that new data is tested before it is online.
 $file = "$root\report\CO2 emissions.SemanticModel\definition\expressions.tmdl"
 $text = [IO.File]::ReadAllText($file) -replace '"https://raw[^"]*"', "`"$root\data\`""
@@ -68,11 +112,13 @@ try {
     foreach ($name in $measures.Keys) { $world[$name] = Value $name "'Year'[Year] = 2025" }
     $world.GetEnumerator() | Where-Object { "$($_.Value)".StartsWith("ERROR") } | ForEach-Object { "$($_.Key): $($_.Value)" }
     $ranks = Ask "EVALUATE CALCULATETABLE(ADDCOLUMNS(VALUES(Country[Country]), ""r"", [Rank]), 'Year'[Year] = 2025)" | ForEach-Object { $_ }
-    $top = $ranks | Where-Object { $_["r"] -isnot [DBNull] -and $_["r"] -le 10 } | Sort-Object { $_["r"] } | ForEach-Object { $_["Country[Country]"] ?? @($_.Values)[0] }
+    $top = $ranks | Where-Object { $_["r"] -ge 1 -and $_["r"] -le 10 } | Sort-Object { $_["r"] } | ForEach-Object { $_["Country[Country]"] ?? @($_.Values)[0] }
     [ordered]@{ choices = @($answers); world = $world; largest = @($top) } | ConvertTo-Json -Depth 6 | Set-Content "$Out\dax.json"
     "Numbers saved"
 
-    Start-Sleep 20
+    CloseTips $id
+    Start-Sleep 10
+    Screen "screen-ready"
     powerbi-desktop screenshot-all --pid $id --output-dir "$Out\pages" --scale 2 --settle 8000 --wait-seconds 120 | Tee-Object "$Out\pages.json"
     Screen "screen-end"
 }

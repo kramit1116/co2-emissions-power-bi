@@ -22,7 +22,7 @@
                     "value": "What is counted",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "16px",
+                      "fontSize": "20px",
                       "color": "#1B2430"
                     }
                   }
@@ -35,7 +35,7 @@
                     "value": "CO2 from burning coal, oil and gas, from making cement, from flaring gas at oil wells and from a few other industries. Each tonne is counted in the country where it was made.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -48,7 +48,7 @@
                     "value": " ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -61,7 +61,7 @@
                     "value": "What is not",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "16px",
+                      "fontSize": "20px",
                       "color": "#1B2430"
                     }
                   }
@@ -74,7 +74,7 @@
                     "value": "Farming, forest loss, and other gases such as methane. Goods are not moved to the country that buys them: steel made in China and used in India counts for China.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -87,7 +87,7 @@
                     "value": " ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -100,7 +100,7 @@
                     "value": "International transport",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "16px",
+                      "fontSize": "20px",
                       "color": "#1B2430"
                     }
                   }
@@ -113,7 +113,7 @@
                     "value": "Ships and planes between countries belong to no country in the data. They are in the world total, but not in the ranking.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -126,7 +126,7 @@
                     "value": " ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -139,7 +139,7 @@
                     "value": "Old years",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "16px",
+                      "fontSize": "20px",
                       "color": "#1B2430"
                     }
                   }
@@ -152,7 +152,7 @@
                     "value": "Numbers before about 1950 are estimates, and borders have changed since. The data gives the CO2 of old states to the countries of today.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }

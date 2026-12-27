@@ -22,7 +22,7 @@
                     "value": "How the numbers are made",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "16px",
+                      "fontSize": "20px",
                       "color": "#1B2430"
                     }
                   }
@@ -35,7 +35,7 @@
                     "value": "Per person: the CO2 of the year divided by the people of the same year.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -48,7 +48,7 @@
                     "value": "Since 1850: every year from 1850 to the chosen year, added up.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -61,7 +61,7 @@
                     "value": "Since 2015: the chosen year against 2015, the year of the Paris Agreement.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -74,7 +74,7 @@
                     "value": "CO2 per dollar: CO2 divided by GDP. The GDP data ends in 2022.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -87,7 +87,7 @@
                     "value": "1990 = 100: every line starts at 100 in 1990, so that things with different units fit in one chart.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -100,7 +100,7 @@
                     "value": " ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -113,7 +113,7 @@
                     "value": "Where the data comes from",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "16px",
+                      "fontSize": "20px",
                       "color": "#1B2430"
                     }
                   }
@@ -126,7 +126,7 @@
                     "value": "Our World in Data, CO2 and greenhouse gas emissions dataset (CC BY 4.0), which is based on the Global Carbon Budget 2026 of the Global Carbon Project. GDP is from the Maddison Project Database 2023, in international dollars of 2011.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -139,7 +139,7 @@
                     "value": " ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#1B2430"
                     }
                   }
@@ -152,7 +152,7 @@
                     "value": "Made by Amit Kumar Verma. Code, data script and tests: github.com/kramit1116/co2-emissions-power-bi",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "13px",
+                      "fontSize": "16px",
                       "color": "#586474"
                     }
                   }

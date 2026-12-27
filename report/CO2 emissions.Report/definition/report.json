@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "Ledger-5fa09c71.json",
+      "name": "Ledger-5a10702a.json",
       "reportVersionAtImport": {
         "visual": "2.11.0",
         "report": "3.4.0",
@@ -37,8 +37,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "Ledger-5fa09c71.json",
-          "path": "Ledger-5fa09c71.json",
+          "name": "Ledger-5a10702a.json",
+          "path": "Ledger-5a10702a.json",
           "type": "CustomTheme"
         }
       ]
@@ -51,5 +51,20 @@
     "allowChangeFilterTypes": true,
     "useEnhancedTooltips": true,
     "useDefaultAggregateDisplayName": true
+  },
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
   }
 }

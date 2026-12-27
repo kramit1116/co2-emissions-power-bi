@@ -3,9 +3,9 @@
   "name": "d97797568689fa97b3f8",
   "position": {
     "x": 24,
-    "y": 440,
+    "y": 432,
     "z": 5000,
-    "height": 256,
+    "height": 264,
     "width": 600,
     "tabOrder": 5000
   },
@@ -195,6 +195,27 @@
                   "Value": "1D"
                 }
               }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000D"
+                }
+              }
+            },
+            "end": {
+              "expr": {
+                "Literal": {
+                  "Value": "100000D"
+                }
+              }
             }
           }
         }
@@ -213,6 +234,27 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0.1D"
+                }
+              }
+            },
+            "end": {
+              "expr": {
+                "Literal": {
+                  "Value": "30D"
                 }
               }
             }
@@ -234,7 +276,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Richer countries emit more per person: countries above 30 million people, 2022'"
+                  "Value": "'Richer countries emit more per person: countries above 50 million people, 2022'"
                 }
               }
             }
@@ -247,7 +289,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bubbles: income per person against CO2 per person in 2022, for countries with more than 30 million people.'"
+                  "Value": "'Bubbles: income per person against CO2 per person in 2022, for countries with more than 50 million people.'"
                 }
               }
             }
@@ -352,7 +394,7 @@
                   },
                   "Right": {
                     "Literal": {
-                      "Value": "30000000L"
+                      "Value": "50000000L"
                     }
                   }
                 }

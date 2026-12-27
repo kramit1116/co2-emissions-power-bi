@@ -39,4 +39,5 @@ jobs:
           name: power-bi-desktop
           path: out
       - name: Compare the numbers with plain Python
+        if: always()
         run: uv run --with openpyxl --with pytest pytest -q tests/test_powerbi.py

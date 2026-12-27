@@ -80,25 +80,14 @@ function Press($id, $name) {
 }
 
 # Power BI asks how to sign in to the web address. "Anonymous" is already chosen, so only Connect is left to press.
+# Windows cannot look inside this dialog, so the mouse clicks where the button is drawn, seen from the lower right corner.
 function Connect {
-    $before = [Display]::GetForegroundWindow()
-    $dialog = [System.Windows.Automation.AutomationElement]::FromHandle($before)
-    $area = $dialog.Current.BoundingRectangle
-    "In front: '$($dialog.Current.Name)' at $area"
-    $all = $dialog.FindAll("Descendants", [System.Windows.Automation.Condition]::TrueCondition)
-    $connect = $all | Where-Object { $_.Current.Name -eq "Connect" } | Select-Object -First 1
-    if ($connect) {
-        $b = $connect.Current.BoundingRectangle
-        "Clicking Connect at $b"
-        [Display]::Click($b.X + $b.Width / 2, $b.Y + $b.Height / 2)
-    }
-    else {
-        "Connect is not in the list, pressing Enter. The list: $(($all | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -First 25) -join ' | ')"
-        (New-Object -ComObject WScript.Shell).SendKeys("{ENTER}")
-    }
-    Start-Sleep 4
-    if ([Display]::GetForegroundWindow() -eq $before -and $area.Width -lt 1000) {
-        "Still open, clicking where the button is drawn"
+    $first = $null
+    foreach ($try in 1..4) {
+        $area = [System.Windows.Automation.AutomationElement]::FromHandle([Display]::GetForegroundWindow()).Current.BoundingRectangle
+        if ($area.Width -gt 1000 -or ($first -and "$area" -ne "$first")) { break }
+        $first = $area
+        "Clicking Connect in the window at $area"
         [Display]::Click($area.Right - 134, $area.Bottom - 41)
         Start-Sleep 4
     }

@@ -12,7 +12,7 @@ What the numbers say:
 
 ## Open it
 
-**Power BI** (Windows, free): install [Power BI Desktop](https://www.microsoft.com/power-platform/products/power-bi/desktop), download this repository and open `report/CO2 emissions.pbip`. Press **Refresh**. The report reads its data from this repository, so choose "Anonymous" if Power BI asks how to sign in.
+**Power BI** (Windows, free): install [Power BI Desktop](https://www.microsoft.com/power-platform/products/power-bi/desktop), download this repository and open `report/CO2 emissions.pbip`. Press **Refresh**. The report reads its data from this repository, so when Power BI asks how to sign in, leave it on "Anonymous" and press **Connect**.
 
 **Excel**: open `excel/co2-emissions.xlsx`. Choose a country, a year and a second country in the yellow cells.
 

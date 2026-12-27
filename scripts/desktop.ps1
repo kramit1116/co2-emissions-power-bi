@@ -35,6 +35,10 @@ public static class Display {
     [DllImport("user32.dll", CharSet = CharSet.Ansi)] static extern int ChangeDisplaySettings(ref Mode m, int flags);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void mouse_event(int what, int x, int y, int data, IntPtr extra);
+    public static void Click(double x, double y) { SetCursorPos((int)x, (int)y); mouse_event(2, 0, 0, 0, IntPtr.Zero); mouse_event(4, 0, 0, 0, IntPtr.Zero); }
     public static string Largest() {
         Mode best = new Mode(), m = new Mode(); m.Size = (short)Marshal.SizeOf(m);
         for (int i = 0; EnumDisplaySettings(null, i, ref m); i++) if (m.Width <= 2560 && (long)m.Width * m.Height > (long)best.Width * best.Height) best = m;
@@ -75,6 +79,31 @@ function Press($id, $name) {
     "No button like $name"
 }
 
+# Power BI asks how to sign in to the web address. "Anonymous" is already chosen, so only Connect is left to press.
+function Connect {
+    $before = [Display]::GetForegroundWindow()
+    $dialog = [System.Windows.Automation.AutomationElement]::FromHandle($before)
+    $area = $dialog.Current.BoundingRectangle
+    "In front: '$($dialog.Current.Name)' at $area"
+    $all = $dialog.FindAll("Descendants", [System.Windows.Automation.Condition]::TrueCondition)
+    $connect = $all | Where-Object { $_.Current.Name -eq "Connect" } | Select-Object -First 1
+    if ($connect) {
+        $b = $connect.Current.BoundingRectangle
+        "Clicking Connect at $b"
+        [Display]::Click($b.X + $b.Width / 2, $b.Y + $b.Height / 2)
+    }
+    else {
+        "Connect is not in the list, pressing Enter. The list: $(($all | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -First 25) -join ' | ')"
+        (New-Object -ComObject WScript.Shell).SendKeys("{ENTER}")
+    }
+    Start-Sleep 4
+    if ([Display]::GetForegroundWindow() -eq $before -and $area.Width -lt 1000) {
+        "Still open, clicking where the button is drawn"
+        [Display]::Click($area.Right - 134, $area.Bottom - 41)
+        Start-Sleep 4
+    }
+}
+
 # The report reads its data from the web. Here it reads the files of this checkout, so that new data is tested before it is online.
 $file = "$root\report\CO2 emissions.SemanticModel\definition\expressions.tmdl"
 $text = [IO.File]::ReadAllText($file) -replace '"https://raw[^"]*"', "`"$root\data\`""
@@ -107,7 +136,8 @@ try {
         Press $id "^Refresh now$|^Refresh$"
         Start-Sleep 12
         Screen "web-asked"
-        Press $id "^Connect$"
+        Connect
+        Screen "web-connected"
         foreach ($try in 1..24) { Start-Sleep 5; $n = try { (Ask "EVALUATE ROW(""n"", COUNTROWS(Emissions))")[0]["n"] } catch { 0 }; if ($n -gt 0) { break } }
         Screen "web-loaded"
         if (-not ($n -gt 0)) { throw "No data came from the web. See web-asked.png and web-loaded.png." }

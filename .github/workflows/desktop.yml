@@ -1,0 +1,41 @@
+# Opens the report in the real Power BI Desktop. ACCEPT_EULA=1 accepts Microsoft's licence for it: read the licence before you run this in a copy.
+name: Power BI Desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["report/**", "data/**", "scripts/desktop.ps1", "tests/test_powerbi.py", ".github/workflows/desktop.yml"]
+
+concurrency:
+  group: desktop
+  cancel-in-progress: true
+
+jobs:
+  open:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Power BI Desktop
+        shell: pwsh
+        run: |
+          $ProgressPreference = "SilentlyContinue"
+          curl.exe -sSL --retry 3 -o "$env:RUNNER_TEMP\pbi.exe" https://download.microsoft.com/download/8/8/0/880bca75-79dd-466a-927d-1abf1f5454b0/PBIDesktopSetup_x64.exe
+          $p = Start-Process "$env:RUNNER_TEMP\pbi.exe" "-quiet -norestart ACCEPT_EULA=1 INSTALLDESKTOPSHORTCUT=0 DISABLE_UPDATE_NOTIFICATION=1 ENABLECXP=0" -Wait -PassThru
+          "Installer ended with $($p.ExitCode)"
+          (Get-Item "$env:ProgramFiles\Microsoft Power BI Desktop\bin\PBIDesktop.exe").VersionInfo.ProductVersion
+          New-Item -Force "HKLM:\SOFTWARE\Policies\Microsoft\Power BI Desktop" | New-ItemProperty -Name DesktopNamedPipeBridge -Value 1 -PropertyType DWord | Out-Null
+          New-Item -Force "HKCU:\SOFTWARE\Microsoft\Microsoft Power BI Desktop" | New-ItemProperty -Name ShowLeadGenDialog -Value 0 -PropertyType DWord | Out-Null
+          npm install --global --silent @microsoft/powerbi-desktop-bridge-cli@1.1.0
+      - name: Open the report, load the data, take pictures
+        shell: pwsh
+        timeout-minutes: 15
+        run: ./scripts/desktop.ps1 -Out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: power-bi-desktop
+          path: out
+      - name: Compare the numbers with plain Python
+        run: uv run --with openpyxl --with pytest pytest -q tests/test_powerbi.py

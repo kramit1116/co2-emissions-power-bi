@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "05d2ccb697e8b0634473",
+  "displayName": "One country",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "92fb445d5be0c01e585b",
+      "target": "248664d86ac135dff10f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "92fb445d5be0c01e585b",
+      "target": "b9ac307adff5e861309a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "92fb445d5be0c01e585b",
+      "target": "89faabff432989b46785",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -48,18 +48,27 @@ try {
     $command.ExecuteNonQuery() | Out-Null
     "Data loaded"
 
-    $measures = (Ask 'SELECT [Name] FROM $SYSTEM.TMSCHEMA_MEASURES') | ForEach-Object { $_["Name"] }
+    # A measure that cannot be worked out is written down with the reason. The tests fail on it later.
+    $measures = [ordered]@{}
+    Ask 'SELECT [Name], [Expression] FROM $SYSTEM.TMSCHEMA_MEASURES' | ForEach-Object { $_ } | ForEach-Object { $measures[$_["Name"]] = $_["Expression"] }
+    function Value($name, $filters) {
+        try { $v = (Ask "EVALUATE ROW(""v"", CALCULATE([$name], $filters))")[0]["v"]; if ($v -is [DBNull]) { $null } else { $v } }
+        catch {
+            $reason = $_.Exception.Message
+            try { Ask "EVALUATE ROW(""v"", $($measures[$name]))" | Out-Null } catch { $reason = $_.Exception.Message }
+            "ERROR: $reason"
+        }
+    }
     $answers = foreach ($choice in @("India", 2025), @("Germany", 1995), @("United States", 1900), @("Kosovo", 2020), @("India", 2022)) {
         $values = [ordered]@{}
-        foreach ($name in $measures) {
-            $query = "EVALUATE ROW(""v"", CALCULATE([$name], Country[Country] = ""$($choice[0])"", 'Year'[Year] = $($choice[1])))"
-            try { $v = (Ask $query)[0]["v"]; $values[$name] = if ($v -is [DBNull]) { $null } else { $v } } catch { $values[$name] = "ERROR: $($_.Exception.Message)" }
-        }
+        foreach ($name in $measures.Keys) { $values[$name] = Value $name "Country[Country] = ""$($choice[0])"", 'Year'[Year] = $($choice[1])" }
         [ordered]@{ country = $choice[0]; year = $choice[1]; values = $values }
     }
     $world = [ordered]@{}
-    foreach ($name in $measures) { $v = (Ask "EVALUATE ROW(""v"", CALCULATE([$name], 'Year'[Year] = 2025))")[0]["v"]; $world[$name] = if ($v -is [DBNull]) { $null } else { $v } }
-    $top = (Ask "EVALUATE TOPN(10, ADDCOLUMNS(FILTER(VALUES(Country[Country]), CALCULATE([Rank], 'Year'[Year] = 2025) <= 10 && CALCULATE([Rank], 'Year'[Year] = 2025) >= 1), ""r"", CALCULATE([Rank], 'Year'[Year] = 2025)), [r], ASC) ORDER BY [r]") | ForEach-Object { @($_.Values)[0] }
+    foreach ($name in $measures.Keys) { $world[$name] = Value $name "'Year'[Year] = 2025" }
+    $world.GetEnumerator() | Where-Object { "$($_.Value)".StartsWith("ERROR") } | ForEach-Object { "$($_.Key): $($_.Value)" }
+    $ranks = Ask "EVALUATE CALCULATETABLE(ADDCOLUMNS(VALUES(Country[Country]), ""r"", [Rank]), 'Year'[Year] = 2025)" | ForEach-Object { $_ }
+    $top = $ranks | Where-Object { $_["r"] -isnot [DBNull] -and $_["r"] -le 10 } | Sort-Object { $_["r"] } | ForEach-Object { $_["Country[Country]"] ?? @($_.Values)[0] }
     [ordered]@{ choices = @($answers); world = $world; largest = @($top) } | ConvertTo-Json -Depth 6 | Set-Content "$Out\dax.json"
     "Numbers saved"
 
